@@ -91,27 +91,32 @@ def _add(trigger_regex: str, relation: str, source_first: bool):
         _REL_PATTERNS.append((pattern, relation, "b", "a"))
 
 
+AUX = r"(?:was|were|is|are|has\s+been|have\s+been)"
+
 # FOUNDED
-_add(r"(?:was|were)\s+founded\s+by", "FOUNDED", source_first=False)
-_add(r"founded", "FOUNDED", source_first=True)
+_add(rf"{AUX}\s+founded\s+by", "FOUNDED", source_first=False)
+_add(r"(?:found|founds|founded)", "FOUNDED", source_first=True)
 
 # DEVELOPED (covers created / developed / built / designed -- "created"
 # is treated as a synonym for DEVELOPED since CREATED is not in the
 # allowed relation set; see caveat in project notes)
-_add(r"(?:was|were)\s+(?:created|developed|built|designed)\s+by", "DEVELOPED", source_first=False)
-_add(r"(?:created|developed|built|designed)", "DEVELOPED", source_first=True)
+_add(rf"{AUX}\s+(?:created|develops?|developed|built|designed)\s+by", "DEVELOPED", source_first=False)
+_add(r"(?:creates?|created|develops?|developed|builds?|built|designs?|designed)", "DEVELOPED", source_first=True)
 
-# INTEGRATED_INTO
-_add(r"(?:was|were)\s+integrated\s+into", "INTEGRATED_INTO", source_first=True)
-_add(r"integrates?\s+(?:with|into)", "INTEGRATED_INTO", source_first=True)
+# INTEGRATED_INTO -- both active ("X integrates into Y") and the
+# passive-with-"is/was" form ("X is integrated into Y") point the same
+# direction (a -> b), unlike the other relations, since integration
+# doesn't flip subject/object under passive voice.
+_add(rf"{AUX}\s+integrated\s+into", "INTEGRATED_INTO", source_first=True)
+_add(r"(?:integrates?|integrated)\s+(?:with|into)", "INTEGRATED_INTO", source_first=True)
 
 # HIRED
-_add(r"(?:was|were)\s+hired\s+by", "HIRED", source_first=False)
-_add(r"hired", "HIRED", source_first=True)
+_add(rf"{AUX}\s+hired\s+by", "HIRED", source_first=False)
+_add(r"(?:hires?|hired)", "HIRED", source_first=True)
 
 # AUTHORED
-_add(r"(?:was|were)\s+authored\s+by", "AUTHORED", source_first=False)
-_add(r"authored", "AUTHORED", source_first=True)
+_add(rf"{AUX}\s+authored\s+by", "AUTHORED", source_first=False)
+_add(r"(?:authors?|authored)", "AUTHORED", source_first=True)
 
 
 def _infer_type(name: str, slot_hint: str) -> str:
