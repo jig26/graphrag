@@ -82,8 +82,14 @@ _REL_PATTERNS: List[Tuple[re.Pattern, str, str, str]] = []
 
 
 def _add(trigger_regex: str, relation: str, source_first: bool):
+    # Allow up to 4 lowercase filler words (e.g. "the paper on", "a tool
+    # called") between the trigger and the entity that follows it in the
+    # regex -- real sentences often insert a descriptive noun phrase
+    # rather than putting the entity immediately after the verb/"by".
+    # Filler tokens are required to start lowercase, so they can never
+    # accidentally consume a real (capitalized) entity name.
     pattern = re.compile(
-        rf"(?P<a>{NAME})\s+{trigger_regex}\s+(?P<b>{NAME})"
+        rf"(?P<a>{NAME})\s+{trigger_regex}(?:\s+[a-z][\w\-]*){{0,4}}\s+(?P<b>{NAME})"
     )
     if source_first:
         _REL_PATTERNS.append((pattern, relation, "a", "b"))
